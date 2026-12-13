@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portal de solicitações de manutenção InfoAssist">
+  <title>{% block title %}InfoAssist{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% if request.endpoint != 'technician.dashboard' and request.endpoint != 'technician.feedback_list' %}
+  <header class="topbar"><div class="topbar-inner"><a class="brand" href="{{ url_for('main.home') }}"><span class="brand-mark">✣</span><span>Info<span class="brand-accent">Assist</span></span></a><nav class="topnav">
+    <a href="{{ url_for('customer.dashboard') if current_user.is_authenticated and current_user.role == 'cliente' else url_for('auth.login') }}">♙ <span>Área do cliente</span></a>
+    <a href="{{ url_for('technician.dashboard') if current_user.is_authenticated and current_user.role == 'tecnico' else url_for('auth.technician_login') }}">⚒ <span>Equipe técnica</span></a>
+    {% if current_user.is_authenticated %}<form action="{{ url_for('auth.logout') }}" method="post" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-logout">Sair</button></form>{% endif %}
+  </nav></div></header>
+  {% endif %}
+  <main class="page-wrap {% block main_class %}{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash flash-{{ category }}" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if request.endpoint != 'technician.dashboard' and request.endpoint != 'technician.feedback_list' %}<footer class="site-footer"><div class="footer-inner"><a class="brand" href="{{ url_for('main.home') }}"><span class="brand-mark">✣</span><span>Info<span class="brand-accent">Assist</span></span></a><span>Projeto de extensão · IFRN</span><small>Instituto Federal do Rio Grande do Norte</small></div></footer>{% endif %}
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body></html>
